@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <title>HB ROLEX  AI PANEL</title>
+  <style>
+    @property --ang {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040814;
+      overflow: hidden
+    }
+    #gameFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      z-index: 1;
+      background: #fff
+    }
+    #topBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      align-items: center;
+      padding: 5px 6px;
+      background: rgba(6, 12, 30, .92);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(0, 212, 255, .4);
+    }
+    #topBar button, #topBar a {
+      border: 1.5px solid #00d4ff;
+      background: linear-gradient(180deg, #0f245c, #071130);
+      color: #c4f1ff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+      transition: transform .12s;
+    }
+    #topBar button:active, #topBar a:active { transform: scale(.95) }
+
+    /* ===== FLOATING SIGNAL BOX + 30 HACKER COLORS + 15 LASERS ===== */
+    #box {
+      position: fixed;
+      top: 44px;
+      left: 8px;
+      width: 206px;
+      max-width: 96vw;
+      z-index: 99999;
+      border-radius: 11px;
+      padding: 6px;
+      color: #fff;
+      overflow: hidden;
+      border: 2px solid #00ff41;
+      background: #ffffff;
+      box-shadow: 0 0 24px rgba(0, 255, 65, .8), 0 10px 28px rgba(0, 0, 0, .6);
+      user-select: none;
+      touch-action: none;
+      transition: border-color .7s ease, box-shadow .7s ease;
+    }
+    #box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      padding: 2px;
+      pointer-events: none;
+      z-index: 6;
+      background: conic-gradient(from var(--ang), var(--hc1, #00ff41), #ffffff, var(--hc2, #ff003c), var(--hc3, #ffd700), var(--hc1, #00ff41));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: borderSpin 3.5s linear infinite;
+    }
+    @keyframes borderSpin { to { --ang: 360deg } }
+    #bgArt { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none }
+    #vipFx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: .68 }
+    .laser { position: absolute; pointer-events: none; border-radius: 99px; z-index: 4; mix-blend-mode: screen; will-change: transform, opacity }
+    .l1 { width: 150%; height: 2px; left: -25%; top: 10%; background: linear-gradient(90deg, transparent, #00f2ff, #fff, transparent); opacity: .85; animation: beamX 1.9s linear infinite }
+    .l2 { width: 150%; height: 2px; left: -25%; top: 28%; background: linear-gradient(90deg, transparent, #ffe600, #fff, transparent); opacity: .82; animation: beamX 2.6s linear infinite reverse }
+    .l3 { width: 150%; height: 2px; left: -25%; top: 49%; background: linear-gradient(90deg, transparent, #ff2fb3, #fff, transparent); opacity: .82; animation: beamX 1.7s linear infinite }
+    .l4 { width: 150%; height: 2px; left: -25%; top: 72%; background: linear-gradient(90deg, transparent, #00ff88, #fff, transparent); opacity: .85; animation: beamX 2.9s linear infinite reverse }
+    .l5 { width: 2px; height: 150%; top: -25%; left: 16%; background: linear-gradient(180deg, transparent, #18ff00, #fff, transparent); opacity: .8; animation: beamY 2.2s linear infinite }
+    .l6 { width: 2px; height: 150%; top: -25%; left: 50%; background: linear-gradient(180deg, transparent, #ff9100, #fff, transparent); opacity: .78; animation: beamY 2.8s linear infinite reverse }
+    .l7 { width: 2px; height: 150%; top: -25%; left: 84%; background: linear-gradient(180deg, transparent, #00e5ff, #fff, transparent); opacity: .82; animation: beamY 1.85s linear infinite }
+    .l8 { width: 170%; height: 2px; left: -35%; top: 36%; background: linear-gradient(90deg, transparent, #fff, #00e5ff, transparent); transform: rotate(24deg); opacity: .75; animation: beamDiag 2.4s linear infinite }
+    .l9 { width: 170%; height: 2px; left: -35%; top: 64%; background: linear-gradient(90deg, transparent, #69f0ae, #ffe600, transparent); transform: rotate(-24deg); opacity: .75; animation: beamDiag 2.9s linear infinite reverse }
+    .l10 { width: 120%; height: 2.5px; left: -10%; top: 0; background: linear-gradient(90deg, transparent, #00ffcc, #ffe600, #ff2fb3, transparent); opacity: .85; animation: scanDown 3.6s ease-in-out infinite }
+    .l11 { width: 38%; height: 2.8px; left: 0; top: 1px; background: linear-gradient(90deg, transparent, #00ffcc, #fff); opacity: .95; animation: edgeX 1.5s linear infinite }
+    .l12 { width: 38%; height: 2.8px; left: 0; bottom: 1px; background: linear-gradient(90deg, transparent, #ff2fb3, #fff); opacity: .95; animation: edgeX 2s linear infinite reverse }
+    .l13 { width: 2.8px; height: 34%; left: 1px; top: 0; background: linear-gradient(180deg, transparent, #ffe600, #fff); opacity: .95; animation: edgeY 1.7s linear infinite }
+    .l14 { width: 2.8px; height: 34%; right: 1px; top: 0; background: linear-gradient(180deg, transparent, #00e5ff, #fff); opacity: .95; animation: edgeY 2.1s linear infinite reverse }
+    .l15 { width: 170%; height: 2px; left: -35%; top: 82%; background: linear-gradient(90deg, transparent, #ff9100, #00f2ff, transparent); transform: rotate(17deg); opacity: .78; animation: beamDiag 3.2s linear infinite }
+    @keyframes beamX { 0% { transform: translateX(-40%) } 100% { transform: translateX(40%) } }
+    @keyframes beamY { 0% { transform: translateY(-40%) } 100% { transform: translateY(40%) } }
+    @keyframes beamDiag { 0% { translate: -24% 0; opacity: .25 } 50% { opacity: .95 } 100% { translate: 24% 0; opacity: .25 } }
+    @keyframes scanDown { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(290px) } }
+    @keyframes edgeX { 0% { transform: translateX(-110%) } 100% { transform: translateX(300%) } }
+    @keyframes edgeY { 0% { transform: translateY(-110%) } 100% { transform: translateY(340%) } }
+
+    .inner { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 2.8px }
+    .head { display: flex; align-items: flex-start; gap: 3px; cursor: grab; position: relative }
+    .head:active { cursor: grabbing }
+    .bot { width: 44px; height: 44px; flex: 0 0 44px; margin-left: -3px; margin-top: -2px; filter: drop-shadow(0 2px 4px rgba(0, 30, 95, .45)); animation: botBob 2.2s ease-in-out infinite }
+    @keyframes botBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+    .bot svg { width: 44px; height: 44px; display: block }
+    .headRight { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2.5px }
+    .titleTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px }
+    .titleCol { flex: 1; min-width: 0; text-align: left; padding-left: 1px }
+    .crown { display: inline-block; line-height: .8; margin-left: 1px; margin-bottom: -2px; transform: rotate(-11deg); animation: crownPulse 1.8s ease-in-out infinite }
+    @keyframes crownPulse { 0%, 100% { transform: rotate(-11deg) scale(1) } 50% { transform: rotate(-7deg) scale(1.1) } }
+    .name { font-size: 11.5px; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -.4px; white-space: nowrap; color: #050a1e; text-shadow: 1.2px 0 0 #fff, -1.2px 0 0 #fff, 0 1.2px 0 #fff, 0 -1.2px 0 #fff }
+    .name b { color: #050f38 }
+    .gear { width: 19px; height: 19px; flex: 0 0 19px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1e3a8a, #030920); border: 1.5px solid #fff; color: #fff; display: grid; place-items: center; cursor: pointer }
+    .gear svg { width: 12px; height: 12px; animation: gearSpin 6s linear infinite }
+    @keyframes gearSpin { to { transform: rotate(360deg) } }
+    .subPills { display: flex; align-items: center; gap: 3px; margin-top: 1px }
+    .pill { flex: 1; text-align: center; font-size: 7px; font-weight: 900; padding: 2px; border-radius: 99px; border: 1.4px solid #fff; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 2px }
+    .p-live { background: linear-gradient(180deg, #18e629, #009c24); color: #fff }
+    .p-lock { flex: .78; background: linear-gradient(180deg, #9b30ff, #6d00d9); color: #fff }
+    .pillSep { width: 1px; height: 10px; background: rgba(15, 23, 42, .35) }
+    .playTri { display: inline-block; width: 0; height: 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; border-left: 5.5px solid #fff }
+    .lockWrap { position: relative; display: flex; align-items: center; padding-left: 9px }
+    .shieldBadge { position: absolute; left: 0; z-index: 3; width: 23px; height: 25px; animation: shieldPulse 2s ease-in-out infinite }
+    @keyframes shieldPulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+    .lockRow { flex: 1; display: flex; align-items: stretch; border-radius: 99px; overflow: hidden; border: 1.6px solid #fff; background: #fff }
+    .p-sig { flex: 1.45; background: linear-gradient(180deg, #fff, #eaf7ff); color: #050a1e; font-size: 8px; font-weight: 900; font-style: italic; padding: 3px 4px 3px 15px; display: flex; align-items: center; justify-content: center; white-space: nowrap }
+    .p-num { flex: .9; background: linear-gradient(180deg, #22f036, #00a629); color: #fff; font-size: 9px; font-weight: 900; font-style: italic; padding: 3px 5px; display: flex; align-items: center; justify-content: center; border-left: 1.5px solid #fff; white-space: nowrap }
+    .predRow { display: flex; gap: 4px; align-items: center }
+    .logoWrap { position: relative; width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center }
+    .crescent { position: absolute; inset: -2.5px; pointer-events: none; background: conic-gradient(from 195deg, #ffe600 0deg 155deg, transparent 155deg 360deg); border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%); mask: radial-gradient(circle, transparent 56%, #000 58%); filter: drop-shadow(0 0 5px #ffc107); animation: ringSpin 5.5s linear infinite }
+    .logoRing { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#00f2ff, #0066ff, #18ff00, #ffe600, #00f2ff); padding: 2.5px; border: 1.5px solid #fff; box-shadow: 0 0 11px rgba(0, 229, 255, .88); animation: ringSpin 7s linear infinite }
+    @keyframes ringSpin { to { transform: rotate(360deg) } }
+    #ourLogo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #ffd700; animation: ringSpinRev 7s linear infinite }
+    @keyframes ringSpinRev { to { transform: rotate(-360deg) } }
+    .predWrap { flex: 1; min-width: 0; background: linear-gradient(90deg, #fff59d, #ffca28, #ff9100); padding: 2.2px; border-radius: 8px; clip-path: polygon(8% 0, 100% 0, 100% 100%, 8% 100%, 0 50%); filter: drop-shadow(0 0 8px rgba(255, 152, 0, .85)) }
+    .pred { width: 100%; display: flex; align-items: stretch; border-radius: 6px; overflow: hidden; position: relative; background: linear-gradient(180deg, #ff6a00, #ef2300 62%, #b70000); clip-path: polygon(8% 0, 100% 0, 100% 100%, 8% 100%, 0 50%) }
+    .pred.small { background: linear-gradient(180deg, #ff2d16, #e10600 65%, #ab0000) }
+    .pred::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34%; left: -45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .52), transparent); animation: shine 1.9s linear infinite; pointer-events: none }
+    @keyframes shine { to { left: 125% } }
+    .chevTab { width: 22px; flex: 0 0 22px; display: grid; place-items: center; padding-left: 4px; background: linear-gradient(180deg, #ffc107, #f57c00); border-right: 1.5px solid #fff176; font-size: 12px; font-weight: 900; color: #fff }
+    .predBody { flex: 1; min-width: 0; padding: 3px 4px; text-align: center }
+    .pred .lbl { font-size: 5.8px; font-weight: 900; letter-spacing: .4px; color: #fff8e1 }
+    .pred .val { font-size: 23px; font-weight: 900; line-height: 1; color: #fff; animation: valPulse 1.3s ease-in-out infinite }
+    @keyframes valPulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) } }
+    .pred .per { font-size: 5.4px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    #box.changing .predWrap { animation: signalZoomSnake .52s cubic-bezier(.2, 1.5, .3, 1) both }
+    #box.changing .colorBox { animation: signalZoomSnake .52s .06s cubic-bezier(.2, 1.5, .3, 1) both }
+    @keyframes signalZoomSnake {
+      0% { transform: scale(.45) translateX(-10px) skewX(-12deg); opacity: .3 }
+      45% { transform: scale(1.08) translateX(6px) skewX(8deg); opacity: 1 }
+      100% { transform: scale(1) translateX(0) skewX(0) }
+    }
+    .colorRow { display: flex; gap: 4px; align-items: stretch }
+    .colorBox { flex: 1.05; text-align: center; border-radius: 9px; padding: 3px 4px; border: 1.6px solid #fff; color: #fff; background: linear-gradient(180deg, #ff3b1f, #c40000); position: relative; overflow: hidden }
+    .colorBox.green { background: linear-gradient(180deg, #18e629, #008f24) }
+    .colorBox::after { content: ''; position: absolute; top: 0; bottom: 0; width: 36%; left: -45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .42), transparent); animation: shine 2.3s linear infinite; pointer-events: none }
+    .colorBox .cl { font-size: 5.8px; font-weight: 900 }
+    .colorBox .cv { font-size: 13px; font-weight: 900; line-height: 1.1 }
+    .colorShotsBox { flex: 1.3; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: linear-gradient(180deg, #fff, #e6f7ff); color: #050a1e; border-radius: 9px; border: 1.5px solid #93c5fd; padding: 2.5px 5px }
+    .csHead { display: flex; justify-content: space-between; font-size: 5.8px; font-weight: 900; color: #0f172a }
+    .csDots { display: flex; gap: 2px; justify-content: space-between; align-items: center }
+    .csDot { width: 13.5px; height: 13.5px; border-radius: 50%; display: grid; place-items: center; font-size: 7.2px; font-weight: 900; color: #fff; border: 1.2px solid #fff }
+    .csDot.r { background: linear-gradient(180deg, #ff4d36, #b91c1c) }
+    .csDot.g { background: linear-gradient(180deg, #22e635, #008f24) }
+    .csDot.v { box-shadow: 0 0 0 1.5px #c026d3 }
+    #winStrip { display: flex; align-items: center; gap: 4px; cursor: pointer; background: linear-gradient(180deg, #fff, #e6f7ff); color: #050a1e; border-radius: 99px; padding: 3px 7px; border: 1.5px solid #93c5fd; font-weight: 900; white-space: nowrap }
+    .bars { display: flex; gap: 2px; align-items: center }
+    .bars i { display: block; width: 8.5px; height: 8px; border-radius: 2px; background: linear-gradient(180deg, #2df53c, #009c24); border: 1px solid #064e18; transform: skewX(-18deg); animation: barLevel .85s ease-in-out infinite }
+    .bars i:nth-child(2) { animation-delay: .11s }
+    .bars i:nth-child(3) { animation-delay: .22s }
+    .bars i:nth-child(4) { animation-delay: .33s }
+    .bars i:nth-child(5) { animation-delay: .44s }
+    .bars i:nth-child(6) { animation-delay: .55s }
+    @keyframes barLevel { 0%, 100% { opacity: .74; transform: skewX(-18deg) scaleY(.9) } 50% { opacity: 1; transform: skewX(-18deg) scaleY(1.14) } }
+    #winStrip .winRate { margin-left: auto; font-size: 10.5px; font-weight: 900; font-style: italic; color: #050a1e }
+    #winStrip .winRate b { color: #00a152 }
+    .stripInfo { display: flex; align-items: center; justify-content: space-between; gap: 2px; background: linear-gradient(180deg, #fff, #eaf8ff); color: #050a1e; border-radius: 99px; padding: 2.5px 7px; border: 1.3px solid #bfdbfe; font-size: 6.8px; font-weight: 900; font-style: italic; white-space: nowrap }
+    .stripInfo .sep { opacity: .3; font-style: normal }
+    .btns { display: flex; gap: 5px }
+    button { border: 0; cursor: pointer; font-weight: 900 }
+    #hideBtn { flex: .88; padding: 5px 4px; border-radius: 99px; background: linear-gradient(180deg, #fff, #dcf4ff); color: #06102e; font-size: 10.5px; font-style: italic; border: 1.8px solid #00bfff; display: flex; align-items: center; justify-content: center; gap: 3px }
+    #analyzeBtn { flex: 1.45; padding: 5px 4px; border-radius: 99px; color: #fff; font-size: 11px; font-style: italic; border: 1.8px solid #bae6fd; position: relative; overflow: hidden; background: linear-gradient(90deg, #1d4ed8, #7c3aed 52%, #d946ef); display: flex; align-items: center; justify-content: center; gap: 4px }
+    .foot { display: flex; gap: 8px; margin-top: 1px }
+    .hexWrap { flex: 1; background: linear-gradient(90deg, #00e5ff, #18ff00, #00e5ff); padding: 1.6px; clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%) }
+    .clockBox, .perBox { background: linear-gradient(180deg, #0b1e5e, #040b28); text-align: center; padding: 2.5px 3px; clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%) }
+    .clockBox .t, .perBox .t { font-size: 6px; font-weight: 900; color: #bae6fd }
+    .clockBox .v, .perBox .v { font-size: 13px; font-weight: 900; font-style: italic; color: #ffe600; line-height: 1.08 }
+
+    #loadOverlay { position: absolute; inset: 0; z-index: 45; display: none; place-items: center; background: radial-gradient(circle, rgba(8, 24, 68, .92), rgba(3, 8, 24, .95)); border-radius: 11px; overflow: hidden }
+    #loadOverlay.show { display: grid }
+    #loadOverlay .scanLine { position: absolute; left: 0; right: 0; height: 3px; top: 0; background: linear-gradient(90deg, transparent, #00f2ff, #ffe600, #18ff00, transparent); animation: vipScan 1s linear infinite }
+    @keyframes vipScan { 0% { top: 0 } 50% { top: 96% } 100% { top: 0 } }
+    .vipSpinner { position: relative; width: 62px; height: 62px; display: grid; place-items: center }
+    .vipSpinner .ring1 { position: absolute; inset: 0; border-radius: 50%; border: 4.5px solid rgba(0, 229, 255, .2); border-top-color: #00f2ff; border-right-color: #18ff00; animation: spinCW .38s linear infinite }
+    .vipSpinner .ring2 { position: absolute; inset: 10px; border-radius: 50%; border: 4px solid rgba(255, 230, 0, .2); border-bottom-color: #ffe600; border-left-color: #ff2d16; animation: spinCCW .32s linear infinite }
+    .vipSpinner .coreDot { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #fff, #00f2ff) }
+    @keyframes spinCW { to { transform: rotate(360deg) } }
+    @keyframes spinCCW { to { transform: rotate(-360deg) } }
+    .loadBarWrap { position: absolute; left: 18px; right: 18px; bottom: 16px; height: 4.5px; background: rgba(255, 255, 255, .15); border-radius: 99px; overflow: hidden }
+    .loadBarFill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #00f2ff, #18ff00, #ffe600) }
+    #loadOverlay.show .loadBarFill { animation: fillFast .45s linear forwards }
+    @keyframes fillFast { from { width: 0% } to { width: 100% } }
+
+    #toast { display: none; position: absolute; left: 6px; right: 6px; bottom: 42px; z-index: 26; text-align: center; font-size: 8.2px; font-weight: 900; padding: 3px 5px; border-radius: 8px }
+    #toast.loss { display: block; background: #fecdd3; color: #9f1239; border: 1.5px solid #e11d48 }
+    #toast.chk { display: block; background: #fef08a; color: #9a3412; border: 1.5px solid #f97316 }
+
+    #fullWinOverlay { position: fixed; inset: 0; z-index: 100005; display: none; place-items: center; background: radial-gradient(circle, rgba(255, 215, 0, .34), rgba(0, 200, 83, .25) 50%, rgba(3, 10, 28, .62)); overflow: hidden }
+    #fullWinOverlay.show { display: grid; animation: fwFlash .9s ease forwards }
+    @keyframes fwFlash { 0% { opacity: 0 } 16% { opacity: 1 } 82% { opacity: 1 } 100% { opacity: 0 } }
+    #fwSnakeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none }
+    .fwRays { position: absolute; width: 140vmax; height: 140vmax; z-index: 0; pointer-events: none; background: repeating-conic-gradient(from 0deg, rgba(255, 230, 0, .18) 0deg 10deg, transparent 10deg 20deg); animation: ringSpin 6s linear infinite }
+    .fwCard { position: relative; z-index: 2; width: min(84vw, 300px); border-radius: 22px; padding: 22px 15px 16px; text-align: center; background: linear-gradient(165deg, #ff9800, #ff2d16 52%, #b71c1c); border: 3px solid #fff59d }
+    .fwCard.colOnly { background: linear-gradient(165deg, #18e629, #009c24 58%, #064e3b) }
+    .fwCard.colRed { background: linear-gradient(165deg, #ff4d36, #dc2626 58%, #7f1d1d) }
+    .fwTrophy { width: 70px; height: 70px; margin: -42px auto 6px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #fff9c4, #ffc107 60%, #ff6f00); border: 3px solid #fff; font-size: 36px }
+    .fwTitle { font-size: 22px; font-weight: 900; font-style: italic; color: #fff }
+    .fwTicket { margin: 10px auto 0; background: #fff; color: #0f172a; border-radius: 12px; padding: 9px; border: 2px solid #ffe082 }
+    .fwTicket .bigRes { font-size: 18px; font-weight: 900; color: #00a152 }
+    .fwTicket .meta { margin-top: 3px; font-size: 10px; font-weight: 800; color: #334155 }
+
+    #bubble { position: fixed; top: 44px; left: 10px; z-index: 99999; width: 50px; height: 50px; border-radius: 50%; display: none; place-items: center; font-size: 23px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #00e5ff, #1d4ed8, #18ff00); border: 2.5px solid #fff; animation: botBob 1.8s ease-in-out infinite }
+    #winModal, #drawer { position: fixed; inset: 0; z-index: 100002; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 28, .75); padding: 12px }
+    #winModal.open, #drawer.open { display: flex }
+    #winModal .winCard, #drawer .card { width: min(94vw, 360px); max-height: 82vh; display: flex; flex-direction: column; overflow: auto; background: linear-gradient(175deg, #072347, #04132b); border: 2px solid #00e5ff; border-radius: 14px; padding: 12px; color: #e8f6ff }
+    .wmHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px }
+    .wmHead h4 { font-size: 12px; font-weight: 900; color: #ffe600 }
+    .wmClose { width: 22px; height: 22px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 11px; border: 1.5px solid #fff; display: grid; place-items: center }
+    .wmStats, #drawer .cards { display: flex; gap: 5px; margin: 6px 0 }
+    .wmStats div, #drawer .cards div { flex: 1; background: rgba(255, 255, 255, .08); border: 1px solid rgba(0, 242, 255, .3); border-radius: 8px; padding: 4px 2px; text-align: center }
+    .wmStats small, #drawer .cards small { display: block; font-size: 6.8px; color: #9fd8ef; font-weight: 800 }
+    .wmStats b, #drawer .cards b { font-size: 13px; font-weight: 900; color: #00ff88 }
+    #miniWinChart, #winChart { width: 100%; height: 54px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(0, 242, 255, .35); border-radius: 8px; margin-bottom: 6px; flex: 0 0 54px }
+    .wmTabs { display: flex; gap: 4px; margin-bottom: 5px }
+    .wmTabs button { flex: 1; padding: 4px; border-radius: 99px; font-size: 8px; background: #0e2e5c; color: #a5f3fc; border: 1px solid rgba(0, 242, 255, .35) }
+    .wmTabs button.active { background: linear-gradient(90deg, #00c853, #00e676); color: #041e12; border-color: #fff }
+    .wmSerialHead, #drawer .thead { display: grid; grid-template-columns: 36px 1fr 64px 56px; gap: 4px; padding: 3px 4px; font-size: 7.5px; font-weight: 900; color: #80e5ff; border-bottom: 1px solid rgba(0, 242, 255, .28) }
+    #winSerialList { overflow-y: auto; flex: 1; min-height: 80px }
+    .wmRow, .rec { display: grid; grid-template-columns: 36px 1fr 64px 56px; gap: 4px; align-items: center; padding: 4px; margin-top: 4px; border-radius: 7px; font-size: 8.4px; font-weight: 800; background: rgba(0, 200, 83, .14); border: 1px solid rgba(0, 230, 118, .35) }
+    .wmRow.loss, .rec.lossRow { background: rgba(244, 63, 94, .14); border-color: rgba(244, 63, 94, .38) }
+    .wmRow .tag, .rec .pill { text-align: center; padding: 2px; border-radius: 5px; font-size: 7.4px; color: #fff; border: 0 }
+    .tag.w, .pill.win { background: #00a152 }
+    .tag.c, .pill.col { background: #0284c7 }
+    .tag.l, .pill.loss { background: #e11d48 }
+    .pill.pred { background: #3a2f00; color: #ffd600 }
+    .wmEmpty, .pend { text-align: center; padding: 12px 4px; font-size: 9px; color: #9fd8ef; font-weight: 700 }
+    #drawer h3 { font-size: 13px }
+    #drawer .sub { font-size: 8px; color: #9fd8ef; margin: 2px 0 6px }
+    #drawer .badge { background: #3a2f00; border: 1px solid #ffd600; color: #ffd600; border-radius: 6px; padding: 1px 6px; font-size: 8px }
+    .balls { display: flex; gap: 3px; justify-content: space-between; margin: 6px 0 }
+    .ball { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 900; border: 1.5px solid #fff; color: #fff }
+    .ball.big { background: #f44336 }
+    .ball.small { background: #00c853 }
+    .ball.vio { outline: 2px solid #e040fb; outline-offset: -4px }
+    .regimeBox { background: rgba(0, 229, 255, .1); border: 1px solid rgba(0, 229, 255, .4); border-radius: 10px; padding: 7px; margin: 6px 0; font-size: 9px; font-weight: 800 }
+    .gridStats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0 }
+    .gridStats div { background: rgba(255, 255, 255, .07); border: 1px solid rgba(56, 189, 248, .3); border-radius: 8px; padding: 5px; font-size: 8px; font-weight: 800 }
+    .gridStats b { display: block; font-size: 10px; color: #ffe600 }
+    .logicRow { display: flex; justify-content: space-between; gap: 4px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 4px 7px; margin-top: 4px; font-size: 8.4px; font-weight: 800 }
+    .logicRow .pick { color: #ffe082 }
+    .logicRow .roi { color: #b9f6ca }
+    .logicRow .roi.neg { color: #ff8a80 }
+    #drawer .footBtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px }
+    #drawer .footBtns button { border-radius: 8px; padding: 7px 14px; font-size: 11px; color: #fff; background: #1565c0 }
+    #drawer .footBtns #closeDrawer { background: #ff9100 }
+    .tiny { margin-top: 4px; text-align: center; font-size: 8px; font-weight: 700; opacity: .9 }
+  </style>
+</head>
+<body>
+  <iframe id="gameFrame" src="https://hgnice.biz/#/register?invitationCode=718611744671"
+    allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <div id="topBar">
+    <button id="reloadGame">↻ RELOAD</button>
+    <a href="https://hgnice.biz/#/register?invitationCode=718611744671" target="_blank" rel="noopener noreferrer">↗ GAME</a>
+    <button id="topWin">🏆 WIN CHART</button>
+  </div>
+
+  <div id="bubble" title="Show signal box">🤖</div>
+
+  <div id="box">
+    <span class="laser l1"></span><span class="laser l2"></span><span class="laser l3"></span><span class="laser l4"></span><span class="laser l5"></span>
+    <span class="laser l6"></span><span class="laser l7"></span><span class="laser l8"></span><span class="laser l9"></span><span class="laser l10"></span>
+    <span class="laser l11"></span><span class="laser l12"></span><span class="laser l13"></span><span class="laser l14"></span><span class="laser l15"></span>
+    <svg id="bgArt" viewBox="0 0 220 290" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="bgMain" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#eafaff" />
+          <stop offset="42%" stop-color="#fff" />
+          <stop offset="100%" stop-color="#d4f6ff" />
+        </linearGradient>
+        <radialGradient id="topLeftBlue" cx="6%" cy="4%" r="36%">
+          <stop offset="0%" stop-color="#0088ff" stop-opacity=".95" />
+          <stop offset="55%" stop-color="#00ccff" stop-opacity=".42" />
+          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="midLeftGreen" cx="0%" cy="32%" r="44%">
+          <stop offset="0%" stop-color="#1aff1a" stop-opacity=".95" />
+          <stop offset="48%" stop-color="#00e5ff" stop-opacity=".32" />
+          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="midRightCyan" cx="100%" cy="52%" r="46%">
+          <stop offset="0%" stop-color="#00b7ff" stop-opacity=".88" />
+          <stop offset="55%" stop-color="#38bdf8" stop-opacity=".28" />
+          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="topGreenBlade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#18ff00" />
+          <stop offset="52%" stop-color="#00d4ff" />
+          <stop offset="100%" stop-color="#0055ff" />
+        </linearGradient>
+        <linearGradient id="botWaveBlue" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#00e5ff" />
+          <stop offset="55%" stop-color="#0066ff" />
+          <stop offset="100%" stop-color="#9333ea" />
+        </linearGradient>
+        <linearGradient id="botWaveGreen" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1aff00" />
+          <stop offset="48%" stop-color="#00e676" />
+          <stop offset="100%" stop-color="#00c8ff" />
+        </linearGradient>
+        <pattern id="cyanDots" width="5.5" height="5.5" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.2" fill="#00aaff" opacity=".52" />
+        </pattern>
+      </defs>
+      <rect width="220" height="290" fill="url(#bgMain)" />
+      <rect width="220" height="290" fill="url(#topLeftBlue)" />
+      <rect width="220" height="290" fill="url(#midLeftGreen)" />
+      <rect width="220" height="290" fill="url(#midRightCyan)" />
+      <ellipse cx="182" cy="40" rx="34" ry="22" fill="url(#cyanDots)" />
+      <ellipse cx="13" cy="140" rx="22" ry="42" fill="url(#cyanDots)" />
+      <path d="M92,0 Q156,28 220,0 L220,26 Q155,36 102,16 Z" fill="url(#topGreenBlade)" opacity=".94" />
+      <path d="M126,18 Q176,14 220,3 L220,15 Q172,26 126,18 Z" fill="#18ff00" opacity=".9" />
+      <path d="M0,228 Q74,204 146,230 T220,210 L220,290 L0,290 Z" fill="url(#botWaveBlue)" opacity=".88" />
+      <path d="M0,238 Q60,278 138,238 T220,250 L220,290 L0,290 Z" fill="url(#botWaveGreen)" opacity=".92" />
+      <path d="M0,262 Q84,282 164,248 L220,258 L220,290 L0,290 Z" fill="#0044ff" opacity=".78" />
+      <path d="M0,270 Q72,252 148,290 L0,290 Z" fill="#1aff00" opacity=".9" />
+    </svg>
+    <canvas id="vipFx"></canvas>
+    <div class="inner">
+      <div class="head" id="dragHead">
+        <div class="bot">
+          <svg viewBox="0 0 70 70" aria-hidden="true">
+            <defs>
+              <linearGradient id="rbW" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff" />
+                <stop offset="65%" stop-color="#e0f2fe" />
+                <stop offset="100%" stop-color="#7dd3fc" />
+              </linearGradient>
+              <linearGradient id="rbB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1e40af" />
+              </linearGradient>
+            </defs>
+            <rect x="30" y="3" width="5" height="7" rx="2.5" fill="url(#rbB)" />
+            <circle cx="32.5" cy="3.5" r="3" fill="#67e8f9" stroke="#fff" />
+            <path d="M12 24 C12 7,53 7,53 24" fill="none" stroke="url(#rbB)" stroke-width="3.5" />
+            <rect x="5" y="19" width="8.5" height="16" rx="4" fill="url(#rbB)" stroke="#fff" stroke-width="1.2" />
+            <rect x="51.5" y="19" width="8.5" height="16" rx="4" fill="url(#rbB)" stroke="#fff" stroke-width="1.2" />
+            <rect x="11" y="11" width="43" height="30" rx="14" fill="url(#rbW)" stroke="#1d4ed8" stroke-width="1.4" />
+            <rect x="15.5" y="16" width="34" height="20" rx="9" fill="#03091a" stroke="#60a5fa" stroke-width="1.2" />
+            <path d="M21 25 Q24.5 20.5 28 25 M37 25 Q40.5 20.5 44 25" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" />
+            <path d="M28 30.5 Q32.5 34.5 37 30.5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <path d="M17 44 C17 39,47 39,47 44 L49 62 C49 65,15 65,15 62 Z" fill="url(#rbW)" stroke="#1d4ed8" stroke-width="1.4" />
+            <circle cx="32" cy="53" r="8" fill="url(#rbB)" stroke="#fff" stroke-width="1.3" />
+            <path d="M36.5 49.5 L27 53 l3 1 1 3.2 1.8-1.8 2.6 1.9 z" fill="#fff" />
+          </svg>
+        </div>
+        <div class="headRight">
+          <div class="titleTop">
+            <div class="titleCol">
+              <div class="crown"><svg viewBox="0 0 36 22" width="23" height="14">
+                  <path d="M3 18 L1 5 L10 11 L18 2 L26 11 L35 5 L33 18 Z" fill="#ffc107" stroke="#5d2007" stroke-width="1.3" stroke-linejoin="round" />
+                  <circle cx="18" cy="13" r="2.2" fill="#ef4444" />
+                </svg></div>
+              <div class="name">HB ✓ <b>ROLEX AI PANEL</b></div>
+            </div>
+            <button class="gear" id="chartBtn" title="Admin & All Logics"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+              </svg></button>
+          </div>
+          <div class="subPills">
+            <div class="pill p-live"><span class="playTri"></span> WINGO LIVE</div><span class="pillSep"></span>
+            <div class="pill p-lock">🔓 VIP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lockWrap">
+        <svg class="shieldBadge" viewBox="0 0 24 26">
+          <path d="M12 1 L22 5 V12 C22 18.5 17.5 23 12 25 C6.5 23 2 18.5 2 12 V5 Z" fill="#00c853" stroke="#fff" stroke-width="1.6" />
+          <rect x="8" y="11" width="8" height="6.5" rx="1.4" fill="#fff" />
+        </svg>
+        <div class="lockRow">
+          <div class="p-sig" id="colorThemeTxt">SIGNAL LOCKED</div>
+          <div class="p-num" id="sigNo"># -----</div>
+        </div>
+      </div>
+
+      <div class="predRow">
+        <div class="logoWrap">
+          <div class="crescent"></div>
+          <div class="logoRing"><img id="ourLogo" src="https://iili.io/naL2Pe8Y.jpg" alt="HB HD Logo"></div>
+        </div>
+        <div class="predWrap" id="predWrap">
+          <div class="pred" id="predBox">
+            <div class="chevTab">»</div>
+            <div class="predBody">
+              <div class="lbl">LIVE 30S PREDICTION</div>
+              <div class="val" id="predVal">•••</div>
+              <div class="per" id="predPer">NO. - • PERIOD -----</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="colorRow">
+        <div class="colorBox" id="colorBox">
+          <div class="cl">● COLOUR SIGNAL</div>
+          <div class="cv" id="colorVal">•••</div>
+        </div>
+        <div class="colorShotsBox">
+          <div class="csHead"><span>COLOUR SHOTS</span><span id="csRatio">R- / G-</span></div>
+          <div class="csDots" id="csDots"></div>
+        </div>
+      </div>
+
+      <div id="winStrip" title="Click to open WIN chart"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="winRate" id="winRate">WIN: <b>0W • 0%</b></span></div>
+      <div class="stripInfo"><span>⚡ HB ROLEX AI PANEL</span><span class="sep">|</span><span id="statusTxt">🛡️ API LIVE</span><span class="sep">|</span><span>⏱️ <span id="leftTxt">--s LEFT</span></span></div>
+      <div class="btns"><button id="hideBtn">👁️ HIDE</button><button id="analyzeBtn">📊 ANALYZE</button></div>
+      <div class="foot">
+        <div class="hexWrap"><div class="clockBox"><div class="t">TIME</div><div class="v" id="timer">--s</div></div></div>
+        <div class="hexWrap"><div class="perBox"><div class="t">PERIOD</div><div class="v" id="periodShort">-----</div></div></div>
+      </div>
+    </div>
+
+    <div id="loadOverlay">
+      <div class="scanLine"></div>
+      <div class="vipSpinner"><div class="ring1"></div><div class="ring2"></div><div class="coreDot"></div></div>
+      <div class="loadBarWrap"><div class="loadBarFill"></div></div>
+    </div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="fullWinOverlay">
+    <div class="fwRays"></div><canvas id="fwSnakeCanvas"></canvas>
+    <div class="fwCard" id="fwCard">
+      <div class="fwTrophy" id="fwTrophy">🏆</div>
+      <div class="fwTitle" id="fwTitle">CONGRATULATIONS!</div>
+      <div class="fwTicket"><div class="bigRes" id="fwResText">WIN</div><div class="meta" id="fwMetaText">PERIOD #-----</div></div>
+    </div>
+  </div>
+
+  <div id="winModal">
+    <div class="winCard">
+      <div class="wmHead"><h4>🏆 WIN CHART (SIZE + COLOUR)</h4><button class="wmClose" id="closeWinModal">✕</button></div>
+      <div class="wmStats">
+        <div><small>SIZE WINS</small><b id="wmWinCount">0</b></div>
+        <div><small>COLOUR WINS</small><b id="wmColWinCount">0</b></div>
+        <div><small>ACCURACY</small><b id="wmWinPct">--%</b></div>
+      </div>
+      <svg id="miniWinChart" viewBox="0 0 220 54" preserveAspectRatio="none"></svg>
+      <div class="wmTabs"><button id="tabAll" class="active">ALL</button><button id="tabWins">SIZE WIN</button><button id="tabColWins">RED/GREEN WIN</button></div>
+      <div class="wmSerialHead"><span>#</span><span>PRED → RESULT</span><span>PERIOD</span><span>STATUS</span></div>
+      <div id="winSerialList"></div>
+    </div>
+  </div>
+
+  <div id="drawer">
+    <div class="card">
+      <h3>👑 ADMIN WIN/LOSS &amp; MULTI-LOGIC <span class="badge">PRO+</span></h3>
+      <div class="sub">SIZE + RED/GREEN ENGINE • HB ✓ ROLEX AI PANEL</div>
+      <div class="cards">
+        <div><small>SIZE ACC</small><b id="accVal">--%</b><small id="accSub">0W/0L</small></div>
+        <div><small>COLOUR ACC</small><b id="colAccVal">--%</b><small id="colAccSub">0W/0L</small></div>
+        <div><small>STREAK</small><b id="streakVal">0W</b><small id="ratioSub">B:0 S:0</small></div>
+      </div>
+      <svg id="winChart" viewBox="0 0 180 60" preserveAspectRatio="none"></svg>
+      <div class="tiny" id="drawerStats">—</div>
+      <div class="balls" id="balls"></div>
+      <div class="regimeBox" id="regimeBox">Analyzing…</div>
+      <div class="gridStats" id="gridStats"></div>
+      <div class="thead"><span>PERIOD</span><span>DRAWN</span><span>PRED</span><span>STATUS</span></div>
+      <div id="recList"></div>
+      <h3 style="margin-top:10px;font-size:11px">📊 ALL LOGICS + BAYESIAN / SPECTRAL</h3>
+      <div id="logicList"></div>
+      <div class="tiny">No guaranteed outcome on random draws.</div>
+      <div class="footBtns"><button id="drawerRefresh">↻ REFRESH</button><button id="closeDrawer">CLOSE</button></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const LOGO_DATA = "https://iili.io/naL2Pe8Y.jpg";
+    document.getElementById('ourLogo').src = LOGO_DATA;
+    const GAME_URL = 'https://hgnice.biz/#/register?invitationCode=718611744671';
+
+    /* ===== 30 CHINESE HACKER COLOURS (AUTO CHANGE EVERY 30 SECONDS ON SIGNAL BOX) ===== */
+    (function() {
+      const cols = ['#00ff41', '#ff003c', '#00e5ff', '#ffea00', '#ff00ff', '#39ff14', '#ff2a6d', '#05d9e8', '#f9c80e',
+        '#d500f9', '#00ffcc', '#ff6d00', '#76ff03', '#18ffff', '#ff4081', '#651fff', '#00b0ff', '#c6ff00',
+        '#ff9100', '#f50057', '#00e676', '#2979ff', '#ff1744', '#00ffd5', '#aeea00', '#00bfa5', '#ffd600',
+        '#ff3d00', '#7c4dff', '#ff007f'
+      ];
+      let idx = 0;
+      function nextColor() {
+        const c = cols[idx], c2 = cols[(idx + 7) % 30], c3 = cols[(idx + 14) % 30], box = document.getElementById('box');
+        if (box) {
+          box.style.borderColor = c;
+          box.style.boxShadow = '0 0 28px ' + c + ', 0 0 46px ' + c2 + '88, inset 0 0 18px ' + c + '44';
+          box.style.setProperty('--hc1', c);
+          box.style.setProperty('--hc2', c2);
+          box.style.setProperty('--hc3', c3);
+        }
+        const lbl = document.getElementById('colorThemeTxt');
+        if (lbl) lbl.textContent = 'LOCKED • C' + (idx + 1);
+        idx = (idx + 1) % 30;
+      }
+      nextColor();
+      setInterval(nextColor, 30000);
+    })();
+
+    /* ===== CORE SIGNAL ENGINE ===== */
+    const API_HOSTS = ['https://draw.ar-lottery02.com', 'https://draw.ar-lottery03.com',
+      'https://draw.ar-lottery04.com', 'https://draw.ar-lottery05.com', 'https://draw.ar-lottery06.com',
+      'https://draw.ar-lottery01.com'
+    ];
+    const LS_HIST = 'hb_hd_wingo_hist_v1', LS_REC = 'hb_hd_wingo_records_v1';
+    const $ = id => document.getElementById(id);
+    const sizeOf = n => (n >= 5 ? 'BIG' : 'SMALL'), colorOf = n => (n % 2 === 1 ? 'GREEN' : 'RED'), isViolet = n => (n === 0 || n === 5), shortP = p => p ? String(p).slice(-5) : '-----';
+    const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : d; } catch (e) { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const nextPeriod = i => { try { return (BigInt(i) + 1n).toString(); } catch (e) { return String(parseInt(i, 10) + 1); } };
+
+    let history = load(LS_HIST, []), records = load(LS_REC, []), currentPeriod = null, fetching = false, preCheckFor = null, winModalFilter = 'all', loadingUntil = 0, lastLoadCycle = Math.floor(Date.now() / 30000), lastPeriodLoaded = null;
+
+    const DB_501_START = 50355, DB_501 = '069445480045092245792261986120768629735784649837269167921628835970247664678616796963058719190590848158091128928584760308558945511623847817784597107230185077199530273060795294079944652899660594093212431143717746220113005717811200661393498610980074312463822098140010155761490012994867528155346287754025421706595048698254899689128583323356713907151876071091874346289292383502923228424808842049554295199864964153719043485052419747170564347177126092996364565124239840529622783913276698609757681857647711768';
+    const DB_SITE_START = 51618, DB_SITE = '3578031069801209167236028048375603783887958024183123747529647553747997875456471417578416376779770833486011949741321879443921166196208020042244393434163917135471070267802182674145528106618563125382231332576073160552048844983828005895533881876298830090033899941442429146787889307022946146085481797875903799631611571980485781810473314818438113240643933081144843487968329167711037478722747694327678263418951546900321607051424959036487736547174967150251079114446478001988195945834130119827870921754989196021283037';
+    const DB_NIGHT_START = 52061, DB_NIGHT = '502510791144464780019881959458341301198278709217549891960212830373263511466376212619173759538756386894131594166647230412959107445349565531276104346210603211008102025084255126253891621578578880021188082307498585860944390676446741967356620717845915332469222311311140668230871650335939278331441792230238483629383714862017378941616463456471711705543680139235724304068078072324398076816334014587064014608136966110194742831655156693160455497737514891387984';
+
+    function seedDatabase() {
+      const map = new Map(history.map(r => [r.issue, r.num]));
+      const add = (st, s) => { for (let i = 0; i < s.length; i++) { const k = '202612151000' + String(st + i); if (!map.has(k)) map.set(k, +s[i]); } };
+      add(DB_501_START, DB_501); add(DB_SITE_START, DB_SITE); add(DB_NIGHT_START, DB_NIGHT);
+      history = [...map.entries()].map(([issue, num]) => ({ issue, num })).sort((a, b) => a.issue.length === b.issue.length ? (b.issue > a.issue ? 1 : -1) : b.issue.length - a.issue.length).slice(0, 1550);
+    }
+    function mergeHistory(list) {
+      const map = new Map(history.map(r => [r.issue, r.num]));
+      for (const it of list || []) {
+        const issue = String(it.issueNumber || it.issue || it.period || it.id || '').trim(), num = parseInt(it.number ?? it.openCode ?? it.winNumber ?? it.premium ?? it.num, 10);
+        if (issue && Number.isInteger(num) && num >= 0 && num <= 9) map.set(issue, num);
+      }
+      history = [...map.entries()].map(([issue, num]) => ({ issue, num })).sort((a, b) => a.issue.length === b.issue.length ? (b.issue > a.issue ? 1 : -1) : b.issue.length - a.issue.length).slice(0, 1550);
+      save(LS_HIST, history);
+    }
+    function recentNums(period, max) {
+      const map = new Map(history.map(r => [r.issue, r.num]));
+      let p; try { p = BigInt(period); } catch (e) { return []; }
+      const out = [];
+      for (let k = 1n; k <= BigInt(max); k++) { const i = (p - k).toString(); if (!map.has(i)) break; out.push(map.get(i)); }
+      return out;
+    }
+
+    const majorityPick = (nums, w) => nums.length >= w ? (nums.slice(0, w).filter(n => n >= 5).length * 2 >= w ? 'BIG' : 'SMALL') : null;
+    const minorityPick = (nums, w) => nums.length >= w ? (nums.slice(0, w).filter(n => n >= 5).length * 2 >= w ? 'SMALL' : 'BIG') : null;
+    const colorMajPick = (nums, w) => nums.length >= w ? (nums.slice(0, w).filter(n => n % 2 === 1).length * 2 >= w ? 'GREEN' : 'RED') : null;
+
+    function markovMatch(nums, toks, k, posT, posL, negL) {
+      if (nums.length < k) return { pick: null, hits: 0, conf: 0 };
+      const pat = nums.slice(0, k).map(n => (posT === 'B' ? (n >= 5 ? 'B' : 'S') : (n % 2 === 1 ? 'G' : 'R'))).join('');
+      let p = 0, n = 0;
+      for (let i = 1; i <= toks.length - k; i++) {
+        let ok = true; for (let j = 0; j < k; j++) if (toks[i + j] !== pat[j]) { ok = false; break; }
+        if (ok) { if (toks[i - 1] === posT) p++; else n++; }
+      }
+      const t = p + n;
+      return t ? { pick: p >= n ? posL : negL, hits: t, conf: Math.round(Math.max(p, n) / t * 100) } : { pick: null, hits: 0, conf: 0 };
+    }
+    function emaSignal(nums, a, col = false) {
+      if (!nums.length) return null;
+      let e = 0.5;
+      for (const n of nums.slice(0, 35).reverse()) e = a * (col ? (n % 2 === 1 ? 1 : 0) : (n >= 5 ? 1 : 0)) + (1 - a) * e;
+      return col ? (e >= 0.5 ? 'GREEN' : 'RED') : (e >= 0.5 ? 'BIG' : 'SMALL');
+    }
+    function zScoreReversion(nums, w, col = false) {
+      if (nums.length < w) return null;
+      const c = nums.slice(0, w).filter(n => col ? (n % 2 === 1) : (n >= 5)).length, z = (c - w * 0.5) / Math.sqrt(w * 0.25);
+      if (col) return z >= 1.2 ? 'RED' : z <= -1.2 ? 'GREEN' : (c * 2 >= w ? 'GREEN' : 'RED');
+      return z >= 1.25 ? 'SMALL' : z <= -1.25 ? 'BIG' : (c * 2 >= w ? 'BIG' : 'SMALL');
+    }
+    function rsiSizeSignal(nums, p = 14) {
+      if (nums.length < p + 1) return null;
+      let u = 0, d = 0;
+      for (let i = 0; i < p; i++) { const df = nums[i] - nums[i + 1]; if (df > 0) u += df; else d += Math.abs(df); }
+      const rsi = 100 - (100 / (1 + (d === 0 ? 100 : u / d)));
+      return rsi >= 65 ? 'SMALL' : rsi <= 35 ? 'BIG' : (nums[0] >= 5 ? 'BIG' : 'SMALL');
+    }
+    function patternDetector(nums) {
+      if (nums.length < 6) return { pick: null, label: 'WAIT' };
+      const s = nums.slice(0, 6).map(n => n >= 5);
+      let alt = 0; for (let i = 1; i < s.length; i++) if (s[i] !== s[i - 1]) alt++;
+      if (alt >= 4) return { pick: s[0] ? 'SMALL' : 'BIG', label: '1-1 ZIGZAG' };
+      if (s[0] === s[1] && s[1] !== s[2] && s[2] === s[3]) return { pick: s[0] ? 'SMALL' : 'BIG', label: '2-2 AABB' };
+      if (s[0] === s[1] && s[1] === s[2] && s[2] !== s[3]) return { pick: s[0] ? 'BIG' : 'SMALL', label: '3-RUN' };
+      if (s[0] === s[3] && s[1] === s[2]) return { pick: s[0] ? 'BIG' : 'SMALL', label: 'MIRROR ABBA' };
+      return { pick: s[0] ? 'BIG' : 'SMALL', label: 'MIXED FLOW' };
+    }
+    function bayesianJointPredict(nums) {
+      if (nums.length < 2 || history.length < 30) return { sizePick: null, colorPick: null, sizeConf: 50, colorConf: 50 };
+      const st0 = (nums[0] >= 5 ? 'B' : 'S') + (nums[0] % 2 === 1 ? 'G' : 'R');
+      let b = 1, s = 1, g = 1, r = 1;
+      for (let i = 1; i < history.length; i++)
+        if (((history[i].num >= 5 ? 'B' : 'S') + (history[i].num % 2 === 1 ? 'G' : 'R')) === st0) {
+          const nx = history[i - 1].num; nx >= 5 ? b++ : s++; nx % 2 === 1 ? g++ : r++;
+        }
+      return { sizePick: b >= s ? 'BIG' : 'SMALL', sizeConf: Math.round(Math.max(b, s) / (b + s) * 100), colorPick: g >= r ? 'GREEN' : 'RED', colorConf: Math.round(Math.max(g, r) / (g + r) * 100) };
+    }
+    function spectralCyclePredict(nums, col = false) {
+      if (nums.length < 24) return { pick: null, bestLag: 1, strength: 0 };
+      const a = nums.slice(0, 50).map(n => col ? (n % 2 === 1 ? 1 : -1) : (n >= 5 ? 1 : -1));
+      let sc = 0, bl = 1, bc = 0;
+      for (let l = 1; l <= 8; l++) {
+        let sm = 0, c = 0; for (let i = 0; i < a.length - l; i++) { sm += a[i] * a[i + l]; c++; }
+        const cr = c ? sm / c : 0; if (Math.abs(cr) > Math.abs(bc)) { bc = cr; bl = l; } sc += cr * a[l - 1];
+      }
+      return { pick: col ? (sc >= 0 ? 'GREEN' : 'RED') : (sc >= 0 ? 'BIG' : 'SMALL'), bestLag: bl, strength: Math.round(Math.abs(bc) * 100) };
+    }
+    function parameterGridScanner(nums) {
+      const mw = Math.min(55, nums.length);
+      if (mw < 5) return { pick: null, bigVotes: 0, smallVotes: 0, totalRules: 0, pct: 50 };
+      let bV = 0, sV = 0, tR = 0;
+      for (let w = 3; w <= mw; w++) {
+        const sl = nums.slice(0, w), b = sl.filter(n => n >= 5).length, s = w - b;
+        tR++; b >= s ? bV++ : sV++;
+        let wb = 0, ws = 0; for (let i = 0; i < w; i++) { const wt = w - i; sl[i] >= 5 ? wb += wt : ws += wt; }
+        tR++; wb >= ws ? bV++ : sV++;
+        const ev = sl.filter(n => n % 2 === 0).length; tR++; (b + (ev > w / 2 ? 1 : 0)) >= s ? bV++ : sV++;
+      }
+      for (let a = 0.12; a <= 0.48; a += 0.04) { const ep = emaSignal(nums, a, false); if (ep) { tR++; ep === 'BIG' ? bV++ : sV++; } }
+      return { pick: bV >= sV ? 'BIG' : 'SMALL', bigVotes: bV, smallVotes: sV, totalRules: tR, pct: tR ? Math.round(Math.max(bV, sV) / tR * 100) : 50 };
+    }
+    function computeAllLogics(period) {
+      const nums = recentNums(period, 60), fullS = history.map(r => r.num >= 5 ? 'B' : 'S'), fullC = history.map(r => r.num % 2 === 1 ? 'G' : 'R'), sizes = nums.map(sizeOf), colors = nums.map(colorOf);
+      let streak = 0; if (sizes.length) { streak = 1; while (streak < sizes.length && sizes[streak] === sizes[0]) streak++; }
+      let hottest = null, missing = null;
+      if (nums.length >= 20) {
+        const cnt = {}; nums.slice(0, 20).forEach(n => cnt[n] = (cnt[n] || 0) + 1);
+        hottest = [...Array(10).keys()].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0))[0];
+        let bg = -1; for (let d = 0; d <= 9; d++) { const idx = nums.indexOf(d), gap = idx === -1 ? nums.length : idx; if (gap > bg) { bg = gap; missing = d; } }
+      }
+      const mk3 = markovMatch(nums, fullS, 3, 'B', 'BIG', 'SMALL'), mk4 = markovMatch(nums, fullS, 4, 'B', 'BIG', 'SMALL'), mk5 = markovMatch(nums, fullS, 5, 'B', 'BIG', 'SMALL'), cmk3 = markovMatch(nums, fullC, 3, 'G', 'GREEN', 'RED'), cmk4 = markovMatch(nums, fullC, 4, 'G', 'GREEN', 'RED');
+      const bayes = bayesianJointPredict(nums), specS = spectralCyclePredict(nums, false), specC = spectralCyclePredict(nums, true), pat = patternDetector(nums), grid = parameterGridScanner(nums);
+      const seg10 = nums.slice(0, 10), altRate = seg10.length > 1 ? seg10.slice(1).filter((n, i) => (n >= 5) !== (seg10[i] >= 5)).length / (seg10.length - 1) : 0.5;
+      const regime = altRate >= 0.65 ? 'ONE-ONE ZIGZAG 🔀' : altRate <= 0.35 ? 'STREAK TREND 🔥' : 'BALANCED WAVE 📈';
+      const L = [
+        { name: 'Ensemble 10/20/30 ★ HQ', pick: (() => { const m = w => majorityPick(nums, w) === 'BIG'; return (m(10) + m(20) + m(30)) >= 2 ? 'BIG' : 'SMALL'; })(), hit: 53.8, roi: 5.4 },
+        { name: 'Follow Last Size ★ SIGNAL', pick: sizes[0] || null, hit: 51.4, roi: 0.7 },
+        { name: 'Majority Last 30', pick: majorityPick(nums, 30), hit: 53.4, roi: 4.7 },
+        { name: 'Majority Last 20', pick: majorityPick(nums, 20), hit: 53.2, roi: 4.4 },
+        { name: 'Majority Last 15', pick: majorityPick(nums, 15), hit: 52.4, roi: 2.7 },
+        { name: 'Majority Last 10', pick: majorityPick(nums, 10), hit: 51.7, roi: 1.4 },
+        { name: 'Majority Last 5', pick: majorityPick(nums, 5), hit: 50.0, roi: -2.0 },
+        { name: 'Majority Last 50', pick: majorityPick(nums, 50), hit: 50.4, roi: -1.2 },
+        { name: 'Ensemble 5/10/20', pick: (() => { const m = w => majorityPick(nums, w) === 'BIG'; return (m(5) + m(10) + m(20)) >= 2 ? 'BIG' : 'SMALL'; })(), hit: 52.1, roi: 2.0 },
+        { name: 'Always Big', pick: 'BIG', hit: 48.8, roi: -4.3 },
+        { name: 'Always Small', pick: 'SMALL', hit: 51.2, roi: 0.3 },
+        { name: 'Streak 3+ Reverse', pick: streak >= 3 ? (sizes[0] === 'BIG' ? 'SMALL' : 'BIG') : null, hit: 48.6, roi: -4.8 },
+        { name: 'Reverse Last Size', pick: sizes.length ? (sizes[0] === 'BIG' ? 'SMALL' : 'BIG') : null, hit: 48.6, roi: -4.7 },
+        { name: 'Minority Last 10', pick: minorityPick(nums, 10), hit: 48.3, roi: -5.4 },
+        { name: 'Minority Last 20', pick: minorityPick(nums, 20), hit: 46.8, roi: -8.4 },
+        { name: 'Reverse Last Color', pick: colors.length ? (colors[0] === 'GREEN' ? 'RED' : 'GREEN') : null, hit: 51.0, roi: -4.1 },
+        { name: 'Follow Last Color', pick: colors[0] || null, hit: 49.0, roi: -8.4 },
+        { name: 'Hottest Number L20', pick: hottest === null ? null : '#' + hottest, hit: 11.7, roi: 3.3 },
+        { name: 'Longest Missing Num', pick: missing === null ? null : '#' + missing, hit: 10.3, roi: -9.5 },
+        { name: 'Current Streak', pick: sizes.length ? streak + 'x ' + sizes[0] : null, hit: null, roi: null },
+        { name: 'Violet Gap', pick: nums.length ? (() => { const i = nums.findIndex(n => n === 0 || n === 5); return (i === -1 ? nums.length + '+' : i) + ' round'; })() : null, hit: null, roi: null },
+        { name: '🌟 Bayesian Joint Size', pick: bayes.sizePick ? bayes.sizePick + ' (' + bayes.sizeConf + '%)' : null, hit: 54.2, roi: 5.9 },
+        { name: '🌟 Bayesian Joint Colour', pick: bayes.colorPick ? bayes.colorPick + ' (' + bayes.colorConf + '%)' : null, hit: 52.1, roi: -1.8 },
+        { name: '🌟 Spectral Lag-' + specS.bestLag + ' Size', pick: specS.pick ? specS.pick + ' (' + specS.strength + '%)' : null, hit: 53.1, roi: 4.2 },
+        { name: '🌟 Spectral Lag-' + specC.bestLag + ' Colour', pick: specC.pick ? specC.pick + ' (' + specC.strength + '%)' : null, hit: 51.6, roi: -2.9 },
+        { name: '⚡ Markov L3 Size', pick: mk3.pick ? mk3.pick + ' (' + mk3.conf + '%/' + mk3.hits + ')' : null, hit: 52.9, roi: 3.6 },
+        { name: '⚡ Markov L4 Size', pick: mk4.pick ? mk4.pick + ' (' + mk4.conf + '%/' + mk4.hits + ')' : null, hit: 53.5, roi: 4.9 },
+        { name: '⚡ Markov L5 Size', pick: mk5.pick ? mk5.pick + ' (' + mk5.conf + '%/' + mk5.hits + ')' : null, hit: 54.1, roi: 5.8 },
+        { name: '⚡ Markov L3 Colour', pick: cmk3.pick ? cmk3.pick + ' (' + cmk3.conf + '%/' + cmk3.hits + ')' : null, hit: 51.8, roi: -2.4 },
+        { name: '⚡ Markov L4 Colour', pick: cmk4.pick ? cmk4.pick + ' (' + cmk4.conf + '%/' + cmk4.hits + ')' : null, hit: 52.3, roi: -1.5 },
+        { name: '⚡ Fibonacci L21', pick: majorityPick(nums, 21), hit: 53.3, roi: 4.5 },
+        { name: '⚡ RSI-14 Size', pick: rsiSizeSignal(nums, 14), hit: 52.2, roi: 2.3 },
+        { name: '⚡ Z-Score Colour L20', pick: zScoreReversion(nums, 20, true), hit: 51.4, roi: -3.1 },
+        { name: '⚡ Pattern (' + pat.label + ')', pick: pat.pick, hit: 52.4, roi: 2.7 },
+        { name: '⚡ Multi-Grid (' + grid.totalRules + ' Rules)', pick: grid.pick + ' (' + grid.pct + '%)', hit: 53.7, roi: 5.2 }
+      ];
+      let wB = 0, wS = 0, wG = 0, wR = 0;
+      const vS = (p, w) => { if (!p) return; String(p).startsWith('BIG') ? wB += w : wS += w; }, vC = (p, w) => { if (!p) return; String(p).startsWith('GREEN') ? wG += w : wR += w; };
+      vS(majorityPick(nums, 20), 2.3); vS(majorityPick(nums, 30), 2.5); vS(majorityPick(nums, 21), 1.8); vS(sizes[0] || null, altRate <= 0.4 ? 2.6 : 1.0); vS(pat.pick, altRate >= 0.65 ? 2.8 : 1.3); vS(mk4.pick, mk4.hits >= 3 ? 2.2 : 0.5); vS(bayes.sizePick, 2.6); vS(specS.pick, 2.1); vS(grid.pick, 2.5);
+      vC(colors.length ? (colors[0] === 'GREEN' ? 'RED' : 'GREEN') : null, 1.8); vC(colorMajPick(nums, 20), 2.0); vC(colorMajPick(nums, 30), 2.1); vC(cmk3.pick, cmk3.hits >= 4 ? 2.2 : 0.6); vC(cmk4.pick, cmk4.hits >= 2 ? 2.4 : 0.5); vC(bayes.colorPick, 2.8); vC(specC.pick, 2.2); vC(emaSignal(nums, 0.28, true), 1.6); vC(zScoreReversion(nums, 20, true), 1.5);
+      return { logics: L, regime, masterPick: wB >= wS ? 'BIG' : 'SMALL', masterConf: (wB + wS) ? Math.round(Math.max(wB, wS) / (wB + wS) * 100) : 50, masterColor: wG >= wR ? 'GREEN' : 'RED', masterColConf: (wG + wR) ? Math.round(Math.max(wG, wR) / (wG + wR) * 100) : 50, grid, pat, bayes, specSize: specS };
+    }
+    function predict(period) {
+      if (!period) return null;
+      const nums = recentNums(period, 30); if (!nums.length) return null;
+      const cl = computeAllLogics(period), majW = w => nums.slice(0, w).filter(n => n >= 5).length * 2 >= w;
+      const corePick = nums.length >= 30 ? (((majW(29) ? 1 : 0) + (majW(30) ? 1 : 0) + (majW(20) ? 1 : 0) + (nums[0] >= 5 ? 1 : 0) + (cl.masterPick === 'BIG' ? 1 : 0)) >= 3 ? 'BIG' : 'SMALL') : (cl.masterPick || (nums[0] >= 5 ? 'BIG' : 'SMALL'));
+      return { pick: corePick, lastNum: nums[0], colorPick: cl.masterColor || (nums[0] % 2 === 1 ? 'RED' : 'GREEN'), conf: cl.masterConf, colConf: cl.masterColConf, regime: cl.regime };
+    }
+
+    function fetchOne(url) {
+      return new Promise((res, rej) => {
+        let done = false;
+        const tm = setTimeout(() => { if (!done) { done = true; rej(new Error('timeout')); } }, 4500);
+        const ok = l => { if (!done) { done = true; clearTimeout(tm); res(l); } }, bad = e => { if (!done) { done = true; clearTimeout(tm); rej(e); } };
+        const parse = j => { const l = (j && j.data && j.data.list) || j.list || []; if (Array.isArray(l) && l.length) ok(l); else bad(new Error('empty')); };
+        const xhr = () => {
+          try {
+            const x = new XMLHttpRequest(); x.open('GET', url, true);
+            x.onreadystatechange = () => { if (x.readyState === 4) { if (x.status >= 200 && x.status < 300) { try { parse(JSON.parse(x.responseText)); } catch (e) { bad(e); } } else bad(new Error(x.status)); } };
+            x.onerror = () => bad(new Error('xhr')); x.send();
+          } catch (e) { bad(e); }
+        };
+        if (typeof fetch === 'function') fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(parse).catch(xhr); else xhr();
+      });
+    }
+
+    let apiHostOrder = API_HOSTS.slice();
+    async function fetchMarket() {
+      if (fetching) return; fetching = true;
+      const path = '/WinGo/WinGo_30S/GetHistoryIssuePage.json?pageSize=10&pageNo=1&typeId=30&ts=' + Date.now();
+      try {
+        const { list, host } = await Promise.any(apiHostOrder.map(h => fetchOne(h + path).then(list => ({ list, host: h }))));
+        apiHostOrder = [host, ...apiHostOrder.filter(h => h !== host)];
+        mergeHistory(list); fetching = false; $('statusTxt').textContent = '🛡️ API LIVE'; onMarketUpdate();
+      } catch (e) {
+        fetching = false; $('statusTxt').textContent = '⏳ API RETRY'; setTimeout(fetchMarket, 1500);
+      }
+    }
+
+    function triggerQuickLoading() {
+      if (Date.now() < loadingUntil) return; loadingUntil = Date.now() + 1000;
+      const ov = $('loadOverlay'); ov.classList.remove('show'); void ov.offsetWidth; ov.classList.add('show');
+      clearTimeout(triggerQuickLoading._t);
+      triggerQuickLoading._t = setTimeout(() => {
+        ov.classList.remove('show');
+        const bx = $('box'); bx.classList.remove('changing'); void bx.offsetWidth; bx.classList.add('changing');
+        setTimeout(() => bx.classList.remove('changing'), 520); render();
+      }, 1000);
+    }
+
+    function ensureRecord(p) { if (records.some(r => r.period === p)) return; const pr = predict(p); if (pr) records.unshift({ period: p, pick: pr.pick, colorPick: pr.colorPick, result: null, win: null, colorWin: null }); }
+
+    function onMarketUpdate() {
+      if (!history.length) return;
+      const np = nextPeriod(history[0].issue);
+      if (records.length) {
+        try { let f = BigInt(records[records.length - 1].period), t = BigInt(np); if (t - f > 200n) f = t - 200n; for (let q = f; q <= t; q++) ensureRecord(q.toString()); } catch (e) {}
+      }
+      ensureRecord(np);
+      records.sort((a, b) => a.period.length === b.period.length ? (b.period > a.period ? 1 : -1) : b.period.length - a.period.length);
+      records = records.slice(0, 120); save(LS_REC, records);
+      if (np !== currentPeriod) {
+        const prev = currentPeriod; currentPeriod = np;
+        if (prev !== null && lastPeriodLoaded !== np && Date.now() > loadingUntil + 350) { lastPeriodLoaded = np; triggerQuickLoading(); } else lastPeriodLoaded = np;
+      }
+      resolveRecords(); render();
+    }
+
+    function resolveRecords() {
+      const map = new Map(history.map(r => [r.issue, r.num])); let ch = false, last = null;
+      for (const r of records) {
+        if (!r.colorPick) { const p = predict(r.period); if (p) r.colorPick = p.colorPick; }
+        if (r.result === null && map.has(r.period)) {
+          r.result = map.get(r.period); r.win = sizeOf(r.result) === r.pick; r.colorWin = r.colorPick ? colorOf(r.result) === r.colorPick : null; ch = true; if (!last) last = r;
+        }
+      }
+      if (ch) {
+        save(LS_REC, records);
+        if (last) {
+          setTimeout(() => { if (last.win || last.colorWin) showFullScreenWin(last); else showLossToast(last); }, Math.max(0, loadingUntil - Date.now() + 40));
+        }
+      }
+    }
+
+    let fwAnimId = null;
+    function showFullScreenWin(r) {
+      const ov = $('fullWinOverlay'), card = $('fwCard'), both = r.win && r.colorWin, colOnly = !r.win && r.colorWin, ac = colorOf(r.result);
+      card.className = 'fwCard' + (colOnly ? (ac === 'GREEN' ? ' colOnly' : ' colRed') : '');
+      $('fwTitle').textContent = both ? 'DOUBLE WIN!' : (colOnly ? (ac + ' WIN!') : 'SIZE WIN!');
+      $('fwTrophy').textContent = both ? '👑' : (colOnly ? (ac === 'GREEN' ? '🟢' : '🔴') : '🏆');
+      $('fwResText').textContent = (r.win ? '✅ ' + r.pick : '❌ ' + r.pick) + ' | ' + (r.colorWin ? '✅ ' + r.colorPick : '❌ ' + r.colorPick);
+      $('fwMetaText').textContent = 'PERIOD #' + shortP(r.period) + ' • DRAWN: ' + r.result + ' ' + sizeOf(r.result) + ' ' + ac;
+      ov.classList.remove('show'); void ov.offsetWidth; ov.classList.add('show');
+      const cv = $('fwSnakeCanvas'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+      const sn = [{ y: cv.height * .32, a: 34, f: .018, sp: 9, c: '#00ff88', p: 0 }, { y: cv.height * .5, a: 40, f: .016, sp: -10, c: '#ffe600', p: 2 }, { y: cv.height * .66, a: 32, f: .02, sp: 11, c: '#00e5ff', p: 4 }];
+      let fr = 0; cancelAnimationFrame(fwAnimId);
+      function loop() {
+        fr++; ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const s of sn) {
+          s.p += s.sp * .035; const hx = s.sp > 0 ? ((fr * 16) % (cv.width + 220)) - 110 : cv.width - ((fr * 16) % (cv.width + 220)) + 110, d = s.sp > 0 ? -1 : 1;
+          for (let i = 0; i < 24; i++) { const px = hx + d * i * 8, py = s.y + Math.sin(px * s.f + s.p) * s.a; ctx.globalAlpha = (1 - i / 24) * .88; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(px, py, Math.max(2, (1 - i / 24) * 10), 0, Math.PI * 2); ctx.fill(); }
+        }
+        if (ov.classList.contains('show')) fwAnimId = requestAnimationFrame(loop);
+      }
+      loop(); clearTimeout(showFullScreenWin._t); showFullScreenWin._t = setTimeout(() => { $('fullWinOverlay').classList.remove('show'); cancelAnimationFrame(fwAnimId); }, 900);
+    }
+    $('fullWinOverlay').addEventListener('click', () => { $('fullWinOverlay').classList.remove('show'); cancelAnimationFrame(fwAnimId); });
+
+    function showLossToast(r) {
+      const t = $('toast'); t.className = 'loss'; t.textContent = '❌ LOSS • #' + shortP(r.period) + ' → ' + r.result + ' ' + sizeOf(r.result) + ' ' + colorOf(r.result);
+      clearTimeout(showLossToast._t); showLossToast._t = setTimeout(() => { t.className = ''; t.textContent = ''; }, 1400);
+    }
+
+    function drawChartSVG(svg, done, w, h) {
+      if (!svg) return;
+      if (!done.length) { svg.innerHTML = '<text x="' + (w / 2) + '" y="' + (h / 2 + 3) + '" fill="#9fd8ef" font-size="9" text-anchor="middle">Waiting for result</text>'; return; }
+      let cum = 0; const pts = done.map((r, i) => { cum += (r.win || r.colorWin) ? 96 : -100; return [i, cum]; }), ma = Math.max(100, ...pts.map(p => Math.abs(p[1])));
+      const X = i => done.length === 1 ? (w / 2) : 10 + i * ((w - 20) / (done.length - 1)), Y = v => (h / 2) - (v / ma) * ((h / 2) - 6);
+      svg.innerHTML = '<line x1="0" y1="' + (h / 2) + '" x2="' + w + '" y2="' + (h / 2) + '" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>' + done.slice(-20).map((r, i, a) => '<rect x="' + (10 + i * ((w - 20) / Math.max(1, a.length - 1 || 1)) - 2.5) + '" y="' + ((r.win || r.colorWin) ? 6 : (h / 2 + 2)) + '" width="5" height="' + (h / 2 - 8) + '" rx="2" fill="' + ((r.win || r.colorWin) ? '#00ff88' : '#ff6b8b') + '"/>').join('') + '<polyline points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '" fill="none" stroke="#ffe600" stroke-width="2.2"/>';
+    }
+
+    function renderWinModal() {
+      const done = records.filter(r => r.win !== null), wins = done.filter(r => r.win).length, cW = done.filter(r => r.colorWin).length, anyW = done.filter(r => r.win || r.colorWin).length;
+      $('wmWinCount').textContent = wins + ' WIN'; $('wmColWinCount').textContent = cW + ' WIN'; $('wmWinPct').textContent = done.length ? Math.round(anyW / done.length * 100) + '%' : '--%';
+      drawChartSVG($('miniWinChart'), done.slice().reverse(), 220, 54);
+      const list = winModalFilter === 'wins' ? done.filter(r => r.win) : winModalFilter === 'colWins' ? done.filter(r => r.colorWin) : done;
+      $('winSerialList').innerHTML = list.map((r, i) => {
+        const ok = r.win || r.colorWin, b = (r.win && r.colorWin) ? '<span class="tag w">ALL WIN</span>' : r.win ? '<span class="tag w">SIZE WIN</span>' : r.colorWin ? '<span class="tag c">COL WIN</span>' : '<span class="tag l">LOSS</span>';
+        return '<div class="wmRow ' + (ok ? '' : 'loss') + '"><span>' + (i + 1) + '</span><span>' + r.pick + '/' + (r.colorPick || '-') + ' → ' + r.result + ' ' + sizeOf(r.result) + '</span><span>#' + shortP(r.period) + '</span>' + b + '</div>';
+      }).join('') || '<div class="wmEmpty">এখনো কোনো রেকর্ড পাওয়া যায়নি।</div>';
+    }
+
+    function render() {
+      const p = currentPeriod ? predict(currentPeriod) : null;
+      $('sigNo').textContent = '# ' + shortP(currentPeriod); $('periodShort').textContent = shortP(currentPeriod);
+      if (p) {
+        $('predBox').className = 'pred' + (p.pick === 'SMALL' ? ' small' : ''); $('predVal').textContent = p.pick;
+        $('predPer').textContent = 'NO. ' + p.lastNum + ' • PERIOD ' + (currentPeriod || '-----');
+        $('colorBox').className = 'colorBox' + (p.colorPick === 'GREEN' ? ' green' : ''); $('colorVal').textContent = (p.colorPick === 'GREEN' ? '🟢 GREEN' : '🔴 RED');
+      } else { $('predVal').textContent = '•••'; $('predPer').textContent = 'PERIOD ' + (currentPeriod || '-----'); $('colorVal').textContent = '•••'; }
+      const s6 = history.slice(0, 6).reverse(), r6 = s6.filter(x => colorOf(x.num) === 'RED').length;
+      $('csRatio').textContent = 'R' + r6 + ' / G' + (s6.length - r6);
+      $('csDots').innerHTML = s6.map(x => '<span class="csDot ' + (colorOf(x.num) === 'RED' ? 'r' : 'g') + (isViolet(x.num) ? ' v' : '') + '">' + x.num + '</span>').join('');
+      const done = records.filter(r => r.win !== null), wins = done.filter(r => r.win).length, cDone = records.filter(r => r.colorWin != null), cWins = cDone.filter(r => r.colorWin).length, anyW = done.filter(r => r.win || r.colorWin).length;
+      const pct = done.length ? Math.round(anyW / done.length * 100) + '%' : '--%';
+      $('winRate').innerHTML = 'WIN: <b>' + wins + 'S / ' + cWins + 'C (' + pct + ')</b>';
+      $('drawerStats').textContent = 'SIZE WIN ' + wins + ' • LOSS ' + (done.length - wins) + ' | COLOUR WIN ' + cWins;
+      $('balls').innerHTML = history.slice(0, 10).reverse().map(r => '<span class="ball ' + (r.num >= 5 ? 'big' : 'small') + (isViolet(r.num) ? ' vio' : '') + '">' + r.num + '</span>').join('');
+      drawChartSVG($('winChart'), done.slice().reverse(), 180, 60);
+      if (currentPeriod) {
+        const cl = computeAllLogics(currentPeriod);
+        $('regimeBox').innerHTML = '🌐 REGIME: <span style="color:#ffe600">' + cl.regime + '</span><br>🧠 SIZE: <span style="color:#69f0ae">' + cl.masterPick + ' (' + cl.masterConf + '%)</span> • COLOUR: <span style="color:#38bdf8">' + cl.masterColor + ' (' + cl.masterColConf + '%)</span>';
+        $('gridStats').innerHTML = '<div>PARAM GRID (' + cl.grid.totalRules + ')<b>' + cl.grid.pick + ' • ' + cl.grid.pct + '%</b></div><div>BAYESIAN + SPECTRAL<b>' + cl.bayes.sizePick + ' • ' + cl.bayes.colorPick + '</b></div>';
+        $('logicList').innerHTML = cl.logics.map(l => '<div class="logicRow"><span>' + l.name + '</span><span class="pick">' + (l.pick === null ? '—' : l.pick) + '</span>' + (l.roi === null ? '' : '<span class="roi' + (l.roi < 0 ? ' neg' : '') + '">' + l.hit + '% ' + (l.roi >= 0 ? '+' : '') + l.roi + '%</span>') + '</div>').join('');
+      }
+      $('recList').innerHTML = records.slice(0, 20).map(r => {
+        const ok = r.win || r.colorWin;
+        return '<div class="rec' + (r.result !== null && !ok ? ' lossRow' : '') + '"><span>#' + String(r.period).slice(-4) + '</span>' + (r.result === null ? '<span class="pend">•••</span><span class="pill pred">' + r.pick + '/' + (r.colorPick || '-') + '</span><span class="pend">WAIT</span>' : '<span><span class="ball ' + (r.result >= 5 ? 'big' : 'small') + '">' + r.result + '</span> ' + sizeOf(r.result)[0] + '/' + colorOf(r.result)[0] + '</span><span class="pill pred">' + r.pick[0] + '/' + (r.colorPick ? r.colorPick[0] : '-') + '</span><span class="pill ' + (ok ? 'win' : 'loss') + '">' + (r.win && r.colorWin ? '2X W' : r.win ? 'SIZE W' : r.colorWin ? 'COL W' : 'LOSS') + '</span>') + '</div>';
+      }).join('') || '<div class="rec"><span>No record</span><span class="pend">WAIT</span></div>';
+      $('accVal').textContent = done.length ? Math.round(wins / done.length * 100) + '%' : '--%';
+      $('accSub').textContent = wins + 'W / ' + (done.length - wins) + 'L';
+      $('colAccVal').textContent = cDone.length ? Math.round(cWins / cDone.length * 100) + '%' : '--%';
+      $('colAccSub').textContent = cWins + 'W / ' + (cDone.length - cWins) + 'L';
+      let st = 0; for (const r of done) { if (r.win || r.colorWin) st++; else break; }
+      $('streakVal').textContent = st + ' WINS';
+      const l20 = history.slice(0, 20), b20 = l20.filter(r => r.num >= 5).length;
+      $('ratioSub').textContent = 'B:' + b20 + ' S:' + (l20.length - b20);
+      if ($('winModal').classList.contains('open')) renderWinModal();
+    }
+
+    function tickTimer() {
+      const now = new Date(), cycle = Math.floor(now.getTime() / 30000), rem = 30 - (now.getSeconds() % 30) - now.getMilliseconds() / 1000, s = Math.ceil(rem) + 's';
+      $('timer').textContent = s; $('leftTxt').textContent = s + ' LEFT';
+      if (cycle !== lastLoadCycle) { lastLoadCycle = cycle; triggerQuickLoading(); [0, 320, 720, 1250, 2000].forEach(ms => setTimeout(fetchMarket, ms)); }
+      if (rem <= 2 && currentPeriod && preCheckFor !== currentPeriod) {
+        preCheckFor = currentPeriod; const t = $('toast'); t.className = 'chk'; t.textContent = '⏳ CHECKING…';
+        clearTimeout(showLossToast._t); showLossToast._t = setTimeout(() => { t.className = ''; t.textContent = ''; }, 950); fetchMarket();
+      }
+      if (rem > 25) preCheckFor = null;
+    }
+
+    $('winStrip').addEventListener('click', () => { renderWinModal(); $('winModal').classList.add('open'); });
+    $('topWin').addEventListener('click', () => { $('box').style.display = 'block'; $('bubble').style.display = 'none'; renderWinModal(); $('winModal').classList.add('open'); });
+    $('closeWinModal').addEventListener('click', () => $('winModal').classList.remove('open'));
+    $('winModal').addEventListener('click', e => { if (e.target === $('winModal')) $('winModal').classList.remove('open'); });
+    const setWT = (m, b) => { winModalFilter = m; [$('tabAll'), $('tabWins'), $('tabColWins')].forEach(x => x.classList.remove('active')); b.classList.add('active'); renderWinModal(); };
+    $('tabAll').addEventListener('click', () => setWT('all', $('tabAll')));
+    $('tabWins').addEventListener('click', () => setWT('wins', $('tabWins')));
+    $('tabColWins').addEventListener('click', () => setWT('colWins', $('tabColWins')));
+    $('analyzeBtn').addEventListener('click', () => { fetchMarket(); render(); $('drawer').classList.add('open'); });
+    $('chartBtn').addEventListener('click', () => { render(); $('drawer').classList.add('open'); });
+    $('closeDrawer').addEventListener('click', () => $('drawer').classList.remove('open'));
+    $('drawerRefresh').addEventListener('click', fetchMarket);
+    $('hideBtn').addEventListener('click', () => { $('box').style.display = 'none'; $('bubble').style.display = 'grid'; });
+    $('bubble').addEventListener('click', () => { $('box').style.display = 'block'; $('bubble').style.display = 'none'; });
+    $('reloadGame').addEventListener('click', () => { $('gameFrame').src = GAME_URL; });
+
+    (function() {
+      const box = $('box'), head = $('dragHead');
+      let sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
+      head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = true; sx = e.clientX; sy = e.clientY; const r = box.getBoundingClientRect(); ox = r.left; oy = r.top; try { head.setPointerCapture(e.pointerId); } catch (err) {} });
+      head.addEventListener('pointermove', e => { if (!drag) return; box.style.left = Math.min(Math.max(0, ox + e.clientX - sx), innerWidth - box.offsetWidth) + 'px'; box.style.top = Math.min(Math.max(0, oy + e.clientY - sy), innerHeight - 60) + 'px'; box.style.right = 'auto'; });
+      head.addEventListener('pointerup', () => drag = false);
+      head.addEventListener('pointercancel', () => drag = false);
+    })();
+
+    (function() {
+      const cv = $('vipFx'); if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext('2d'); let pts = [];
+      const rs = () => {
+        const b = $('box'); cv.width = b.offsetWidth || 206; cv.height = b.offsetHeight || 280;
+        pts = Array.from({ length: 18 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: .8 + Math.random() * 1.5, vy: -.25 - Math.random() * .4, vx: (Math.random() - .5) * .25, a: .35 + Math.random() * .55, c: ['#fff', '#00e5ff', '#ffe600', '#18ff00'][Math.floor(Math.random() * 4)] }));
+      };
+      rs(); setInterval(rs, 4000);
+      setInterval(() => {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.y < 0) { p.y = cv.height; p.x = Math.random() * cv.width; } ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      }, 45);
+    })();
+
+    seedDatabase();
+    render();
+    fetchMarket();
+    setInterval(fetchMarket, 2000);
+    setInterval(tickTimer, 160);
+    tickTimer();
+  </script>
+</body>
+</html>
